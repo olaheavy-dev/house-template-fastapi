@@ -6,6 +6,7 @@ from __future__ import annotations
 import httpx
 import pytest
 from asgi_lifespan import LifespanManager
+from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
@@ -66,3 +67,9 @@ async def test_a_request_span_records_the_route_template_not_the_path() -> None:
         assert not any("PRIVATE-ID" in text for text in shown), span.name
     paths = {s.attributes["url.path"] for s in spans if s.attributes and "url.path" in s.attributes}
     assert paths == {"/shelves/{shelf_id}", "/shelves/{shelf_id}/boom", "unmatched"}
+
+
+def test_no_earlier_test_left_a_global_tracer_provider() -> None:
+    # OpenTelemetry's global provider can be set only once. A test that sets one and leaves it
+    # changes what every later test in the run sees; this file runs after the ones that do.
+    assert isinstance(trace.get_tracer_provider(), trace.ProxyTracerProvider)

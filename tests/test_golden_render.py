@@ -173,6 +173,8 @@ INTENDED: dict[str, str] = {
         "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
     "backend/tests/test_llm_langchain_errors.py":
         "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/tests/test_llm_maf_tracing.py":
+        "the rule says the app refuses ENABLE_SENSITIVE_DATA; no test leaves a global tracer provider (olaheavy-dev/layover#161)",
 }
 
 # DEPENDABOT_*: what Dependabot updates in this repository's rendered output

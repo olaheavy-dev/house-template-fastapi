@@ -5,7 +5,7 @@ nothing leaves the process. The values are synthetic."""
 from __future__ import annotations
 
 import time
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from datetime import date
 from typing import Any
 
@@ -37,6 +37,20 @@ pytestmark = pytest.mark.anyio
 DAY = date(2026, 1, 14)
 PHRASE = "periwinkle-umbrella-4417"  # a phrase that must appear in no span and no log
 PROMPT = Prompt(name="summary", text="Summarise the user's message in one line.")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def restore_the_global_tracer_provider() -> Iterator[None]:
+    """The gateway installs a global TracerProvider, which OpenTelemetry lets a process set only
+    once: put back what was there, so later test files are not traced into this file's. It has no
+    public way to do that, hence the private names (tests/test_telemetry.py fails if they move)."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(trace, "_TRACER_PROVIDER", trace._TRACER_PROVIDER)
+        once = type(trace._TRACER_PROVIDER_SET_ONCE)
+        patch.setattr(trace, "_TRACER_PROVIDER_SET_ONCE", once())
+        # The gateway's proxy tracer keeps the first real tracer it gets: use one of our own.
+        patch.setattr(tracing, "_tracer", trace.get_tracer(tracing.SCOPE))
+        yield
 
 
 @pytest.fixture
