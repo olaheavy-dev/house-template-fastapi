@@ -60,6 +60,15 @@ If the base's `container_images` changes, the next update follows it: it deletes
 
 Projects made from v0.6.1 or earlier cannot `copier update` (their old version refuses without the base file; #49). Move them once with `recopy`, then update normally. The steps, and what else changed in 0.7.0, are in "Upgrading to 0.7.0" below.
 
+## Upgrading to the release after 0.11.1 (fixes carried up from a generated project)
+
+In order: 1. commit everything; 2. `copier update --trust --defaults -a .copier-answers.fastapi.yml`; 3. `make lock`, and commit `backend/uv.lock` (the `maf` extra gains `tenacity`, so `--locked` fails until you do, under any answers); 4. `make install && make check`.
+
+- **A problem's `instance` changes.** It is now the route's template, percent-encoded (`/v1/courses/%7Bcourse_id%7D`), or `unmatched`, never the path asked for, which may hold a private ID. Logs and the request span's `url.path` carry the template too. A client or a test that reads `instance` as the request path must change. The span's `url.query` is unchanged, and so is the span of a request that CORS or the host check answers before the app.
+- **Database errors.** They no longer carry bound values, and the 500 handler logs their type only, with no traceback.
+- **`make check-fast` runs the tests** once the base layer has `make check-quick`; with an older base it stays lint, format and types.
+- **`llm: maf`.** `tenacity` is added. An MCP tool also needs the `mcp` package, which the extra does not bring: add it to your own dependencies if you use one.
+
 ## Upgrading to the release after 0.11.0 (uv `exclude-newer`)
 
 `backend/pyproject.toml` gains `exclude-newer = "7 days"` (uv skips packages uploaded in the last 7 days). Your `backend/uv.lock` is skipped by `copier update`, and the make targets use `uv ... --locked`, so `make install` and `make check` fail until you run `make lock` and commit `backend/uv.lock`. Only its `[options]` block changes (`exclude-newer-span = "P7D"`); no package version moves.
