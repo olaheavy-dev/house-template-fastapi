@@ -216,3 +216,11 @@ def test_env_example_picks_no_model_for_you():
     lines = (TEMPLATE / "backend/.env.example").read_text().splitlines()
     active = [line for line in lines if re.match(r"(LLM_MODEL|EMBEDDING_MODEL)=", line)]
     assert active == []
+
+
+def test_pyproject_references_name_their_repository(render):
+    # A bare "#59" or "docs/decisions/0002" copied into a project points at the project's own,
+    # unrelated issue or record.
+    text = (render() / "backend/pyproject.toml").read_text()
+    assert re.findall(r"(?<![\w/-])#\d+", text) == []
+    assert re.findall(r"(?<!house-template-fastapi/blob/main/)docs/decisions/\S*", text) == []
