@@ -24,6 +24,7 @@ from langchain_core.exceptions import (
     ModelPermissionDeniedError,
     ModelRateLimitError,
     ModelTimeoutError,
+    OutputParserException,
 )
 from langchain_openai.chat_models.base import (
     OpenAIAPIContextOverflowError,
@@ -182,3 +183,16 @@ def test_the_app_answers_the_neutral_and_langchains_failures(app: FastAPI) -> No
     assert {ProviderError, ModelError} <= set(app.exception_handlers)
     # A GraphRecursionError is a bug, not a limit: it has no handler and is a plain 500.
     assert GraphRecursionError not in app.exception_handlers
+
+
+@pytest.mark.anyio
+async def test_a_schema_mismatch_on_an_id_route_shows_no_id(
+    app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    @app.get("/threads/{thread_id}")
+    async def thread(thread_id: str) -> None:
+        raise OutputParserException("no")
+
+    response = await client.get("/threads/PRIVATE-ID")
+    assert response.status_code == 502
+    assert response.json()["instance"] == "/threads/%7Bthread_id%7D"

@@ -15,8 +15,9 @@ from asgi_lifespan import LifespanManager
 from fastapi import FastAPI
 from pydantic import ValidationError
 from sqlalchemy import text
-from sqlalchemy.exc import DBAPIError, OperationalError
+from sqlalchemy.exc import DBAPIError, IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
+from structlog.testing import capture_logs
 
 from app.db import SessionDep, create_engine, ping
 from app.main import create_app
@@ -144,6 +145,45 @@ async def test_ping_reports_a_refused_connection_at_once() -> None:
     finally:
         await engine.dispose()
     assert time.monotonic() - started < 3
+
+
+async def test_a_database_error_never_carries_the_bound_values(database_url: str) -> None:
+    engine = create_engine(Settings(_env_file=None, database_url=database_url))
+    try:
+        async with engine.connect() as connection:
+            with pytest.raises(DBAPIError) as caught:
+                await connection.execute(text("SELECT CAST(:v AS int)"), {"v": "PRIVATE-VALUE-x"})
+    finally:
+        await engine.dispose()
+    assert "SQL parameters hidden" in str(caught.value)
+
+
+@pytest.mark.parametrize("wrapped", [False, True], ids=["raised", "raised-from"])
+async def test_a_database_error_in_a_request_logs_its_type_only(
+    app: FastAPI, wrapped: bool
+) -> None:
+    # A database error's message quotes the server's text, which can hold stored values.
+    @app.get("/shelves/{shelf_id}")
+    async def shelf(shelf_id: str) -> None:
+        cause = RuntimeError(f"Key (shelf_id)=({shelf_id}) already exists")
+        error = IntegrityError("INSERT INTO shelf VALUES (%(id)s)", {"id": shelf_id}, cause)
+        if wrapped:
+            raise ValueError("could not save") from error
+        raise error
+
+    transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        with capture_logs() as logs:
+            response = await client.get("/shelves/PRIVATE-ID")
+    assert response.status_code == 500
+    assert [e for e in logs if e["event"] == "unhandled_error"] == [
+        {
+            "event": "unhandled_error",
+            "log_level": "error",
+            "path": "/shelves/{shelf_id}",
+            "error": "ValueError" if wrapped else "IntegrityError",
+        }
+    ]
 
 
 def test_a_template_update_never_collides_with_project_migrations(

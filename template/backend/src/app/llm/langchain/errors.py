@@ -30,7 +30,7 @@ from langchain_core.exceptions import (
 
 from app.llm.core import errors as core
 from app.llm.core.errors import SCHEMA_MISMATCH_DETAIL, FailureKind, Outcome
-from app.problems import problem_response
+from app.problems import instance_of, problem_response
 
 __all__ = [
     "KINDS",
@@ -100,7 +100,7 @@ async def _schema_mismatch(request: Request, exc: Exception) -> JSONResponse:
     """A structured answer that did not match its schema: the core's 502 (SchemaMismatch), with
     the parser's message left out (it quotes the model's answer) and only its type logged."""
     core.log.warning("llm_schema_mismatch", error_type=type(exc).__name__)
-    return problem_response(502, detail=SCHEMA_MISMATCH_DETAIL, instance=request.url.path)
+    return problem_response(502, detail=SCHEMA_MISMATCH_DETAIL, instance=instance_of(request))
 
 
 def install_model_error_handlers(app: FastAPI) -> None:

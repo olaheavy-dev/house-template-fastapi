@@ -157,6 +157,22 @@ INTENDED: dict[str, str] = {
         "through the shared harness, so both frameworks have them (#35)",
     "backend/tests/test_db.py":
         "ping tests that need no network route (olaheavy-dev/layover#129)",
+    "backend/src/app/log.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/src/app/problems.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/src/app/limits.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/src/app/db.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/tests/test_problems.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/tests/test_limits.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/tests/test_telemetry.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/tests/test_llm_langchain_errors.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
 }
 
 # DEPENDABOT_*: what Dependabot updates in this repository's rendered output
