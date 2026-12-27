@@ -173,25 +173,15 @@ INTENDED: dict[str, str] = {
         "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
     "backend/tests/test_llm_langchain_errors.py":
         "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
-    "backend/tests/test_llm_maf_tracing.py":
-        "the rule says the app refuses ENABLE_SENSITIVE_DATA; no test leaves a global tracer provider (olaheavy-dev/layover#161)",
-    "backend/tests/test_llm_maf_surface.py":
-        "full references in comments, a true maf grouping comment and tenacity in the maf extra (olaheavy-dev/layover#109, #76, #198)",
     "backend/tests/models.py":
         "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
     "backend/tests/recording.py":
         "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
     "backend/tests/test_recording_keys.py":
         "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
-    "backend/tests/test_llm_maf_cassettes.py":
-        "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
     "backend/src/app/llm/core/embeddings.py":
         "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
     "backend/src/app/llm/core/redaction.py":
-        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
-    "backend/src/app/llm/maf/embeddings.py":
-        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
-    "backend/src/app/llm/maf/redaction.py":
         "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
     "backend/src/app/llm/redaction_rules.py":
         "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
@@ -321,8 +311,11 @@ def test_database_off_render_matches_baseline(tmp_path):
     require_ref(BASELINE_REF)
     baseline = files_of(render_at(tmp_path / "baseline", BASELINE_REF, database=False))
     head = files_of(render_at(tmp_path / "head", "HEAD", database=False))
-    shared = {path: INTENDED[path] for path in (".claude/rules/fastapi.md", "backend/pyproject.toml",
-                                                "backend/src/app/settings.py")}
+    shared = {path: INTENDED[path] for path in (
+        ".claude/rules/fastapi.md", "backend/pyproject.toml", "backend/src/app/settings.py",
+        "backend/src/app/limits.py", "backend/src/app/log.py", "backend/src/app/problems.py",
+        "backend/tests/test_limits.py", "backend/tests/test_problems.py",
+        "backend/tests/test_telemetry.py", "mk/fastapi.mk")}
     problems = compare(baseline, head, shared)
     assert not problems, (f"The database-off render differs from BASELINE_REF {BASELINE_REF[:7]}:\n"
                           + "\n".join(problems))
