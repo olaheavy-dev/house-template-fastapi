@@ -760,7 +760,7 @@ def test_dependencies_live_in_the_answered_extras():
     # Exact pins, moved together by hand (decision 0002); msgspec comes in with the framework.
     assert sorted(extras["maf"]) == [
         "agent-framework-anthropic==1.0.0b261106", "agent-framework-core==1.25.0",
-        "agent-framework-openai==1.18.1", "msgspec==0.22.0"]
+        "agent-framework-openai==1.18.1", "msgspec==0.22.0", "tenacity>=9.2.1,<10"]
     assert names(extras["storage"]) == {"boto3"}
     # One lockfile holds both frameworks; installing both is refused.
     assert pyproject["tool"]["uv"]["conflicts"] == [[{"extra": "langchain"}, {"extra": "maf"}]]

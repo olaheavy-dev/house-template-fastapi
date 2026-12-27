@@ -5,6 +5,7 @@ built under another name or a lazy import is caught too."""
 from __future__ import annotations
 
 import ast
+import importlib.util
 from pathlib import Path
 
 SRC = Path(__file__).parents[1] / "src" / "app"
@@ -60,3 +61,9 @@ def test_the_maf_adapter_imports_no_langchain() -> None:
 def test_the_core_imports_no_maf_adapter() -> None:
     for path in (SRC / "llm" / "core").glob("*.py"):
         assert not [n for n in imported(path) if n.startswith("app.llm.maf")], path.name
+
+
+def test_the_retry_package_mafs_mcp_code_imports_is_installed() -> None:
+    # agent_framework/_mcp.py imports tenacity when an MCP tool lists its tools, and only the
+    # framework's `all` extra brings it, so the `maf` extra names it.
+    assert importlib.util.find_spec("tenacity") is not None

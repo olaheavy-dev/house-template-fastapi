@@ -230,6 +230,7 @@ maf = [
     { name = "agent-framework-core" },
     { name = "agent-framework-openai" },
     { name = "msgspec" },
+    { name = "tenacity" },
 ]
 storage = [
     { name = "boto3" },
@@ -273,6 +274,7 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.16.1" },
     { name = "sqlalchemy", extras = ["asyncio"], marker = "extra == 'db'", specifier = ">=2.1.6" },
     { name = "structlog", specifier = ">=26.1.0" },
+    { name = "tenacity", marker = "extra == 'maf'", specifier = ">=9.2.1,<10" },
 ]
 provides-extras = ["db", "langchain", "maf", "storage"]
 

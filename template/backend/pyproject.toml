@@ -51,6 +51,8 @@ maf = [
     "agent-framework-core==1.25.0",
     "agent-framework-openai==1.18.1",
     "msgspec==0.22.0",
+    # MAF's MCP tool imports it when it lists tools; only the framework's `all` extra brings it.
+    "tenacity>=9.2.1,<10",
 ]
 storage = [
     "boto3>=1.43.118",

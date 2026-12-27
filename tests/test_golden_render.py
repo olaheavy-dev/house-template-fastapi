@@ -175,6 +175,8 @@ INTENDED: dict[str, str] = {
         "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
     "backend/tests/test_llm_maf_tracing.py":
         "the rule says the app refuses ENABLE_SENSITIVE_DATA; no test leaves a global tracer provider (olaheavy-dev/layover#161)",
+    "backend/tests/test_llm_maf_surface.py":
+        "full references in comments, a true maf grouping comment and tenacity in the maf extra (olaheavy-dev/layover#109, #76, #198)",
 }
 
 # DEPENDABOT_*: what Dependabot updates in this repository's rendered output
