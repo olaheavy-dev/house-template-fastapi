@@ -224,3 +224,17 @@ def test_pyproject_references_name_their_repository(render):
     text = (render() / "backend/pyproject.toml").read_text()
     assert re.findall(r"(?<![\w/-])#\d+", text) == []
     assert re.findall(r"(?<!house-template-fastapi/blob/main/)docs/decisions/\S*", text) == []
+
+
+@pytest.mark.parametrize("llm", ["langchain", "maf"])
+def test_redaction_text_names_whose_decision_record_it_cites(render, llm):
+    # "decision 0006" alone points at the project's own, unrelated record.
+    project = render(llm=llm)
+    bare = []
+    files = [*(project / "backend").rglob("*.py"), *(project / ".claude").rglob("*.md")]
+    for path in files:
+        # Join wrapped lines, comment markers included, so a citation split over two is whole.
+        text = re.sub(r"\s*\n\s*(#\s*)?", " ", path.read_text())
+        found = re.findall(r"(?<!house-template-fastapi )(?:docs/decisions/|[Dd]ecision )0006", text)
+        bare += [path.relative_to(project).as_posix() for _ in found]
+    assert bare == []

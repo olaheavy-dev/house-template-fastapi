@@ -57,9 +57,10 @@ def test_property_text_that_looks_like_personal_data_is_left_alone(text: str) ->
 
 
 def test_the_known_misses_are_really_missed_so_the_eval_reports_them_honestly() -> None:
-    # Decision 0006 and #97: names that are not told to the redactor, free-form addresses and a
-    # NINO without its last letter are not found. If a detector starts finding one, this fails and
-    # the list (and the documentation of the limit) should be updated.
+    # olaheavy-dev/house-template-fastapi decision 0006 and olaheavy-dev/house-template-fastapi#97:
+    # names that are not told to the redactor, free-form addresses and a NINO without its last
+    # letter are not found. If a detector starts finding one, this fails and the list (and the
+    # documentation of the limit) should be updated.
     for label, text in KNOWN_MISSES:
         assert REDACTOR.redact([text], Scope()).texts == (text,), label
 

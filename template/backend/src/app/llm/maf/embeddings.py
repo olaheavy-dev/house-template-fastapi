@@ -4,9 +4,10 @@ MAF has no embeddings client that reports the provider's usage to the budget, so
 OpenAI's embeddings endpoint itself (core/openai_embeddings.py), exactly as the LangChain adapter
 does: each request is reserved before it is sent (its UTF-8 bytes bound its tokens) and settled
 from the usage OpenAI returns, by core/embeddings.py on a Meter. With redaction on (the default)
-the texts are cleaned of personal data first, one way, each on its own (decision 0006): embed
-documents and the queries that look for them under the same `redaction_scope`. A failure is the
-core's ProviderError (no provider text), answered by app/llm/core/errors.py like a chat call's.
+the texts are cleaned of personal data first, one way, each on its own
+(olaheavy-dev/house-template-fastapi decision 0006): embed documents and the queries that look for
+them under the same `redaction_scope`. A failure is the core's ProviderError (no provider text),
+answered by app/llm/core/errors.py like a chat call's.
 
 Ask the gateway for it and always await it:
 

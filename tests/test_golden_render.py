@@ -185,6 +185,22 @@ INTENDED: dict[str, str] = {
         "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
     "backend/tests/test_llm_maf_cassettes.py":
         "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
+    "backend/src/app/llm/core/embeddings.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/src/app/llm/core/redaction.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/src/app/llm/maf/embeddings.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/src/app/llm/maf/redaction.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/src/app/llm/redaction_rules.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/tests/evals/redaction_corpus.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/tests/test_llm_core_redaction.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/tests/test_llm_redaction_corpus.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
 }
 
 # DEPENDABOT_*: what Dependabot updates in this repository's rendered output

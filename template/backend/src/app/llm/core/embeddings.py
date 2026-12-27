@@ -7,15 +7,15 @@ rejected gives its reservation back (core/errors.py REJECTED); any other failure
 price's max_prompt_tokens applies to each request: texts are batched under it, and one text past it
 alone is refused (PromptTooLong, a 422) before anything is reserved or sent.
 
-Personal data is removed first, one way (#78, docs/decisions/0006): with a Redactor, each text is
-redacted on its own (Redactor.redact_each), so a text's vector depends only on the text and the
-redaction scope, never on its neighbours or on where the batches are cut. Vectors come back, so
-nothing is restored and no mapping is kept. The order is: redact every text, count the values
-replaced (the llm.redactions metric, once for the call), check the size of the redacted texts, cut
-batches on the redacted texts, then for each batch reserve with that batch's own count, send,
-settle. A text that cannot be redacted fails the whole call before anything is reserved or sent
-(RedactionFailed, a 503). The redactor is required: None means redaction is off (the row's count
-stays NULL); forgetting it is a TypeError, not a silent leak.
+Personal data is removed first, one way (olaheavy-dev/house-template-fastapi docs/decisions/0006):
+with a Redactor, each text is redacted on its own (Redactor.redact_each), so a text's vector depends
+only on the text and the redaction scope, never on its neighbours or on where the batches are cut.
+Vectors come back, so nothing is restored and no mapping is kept. The order is: redact every text,
+count the values replaced (the llm.redactions metric, once for the call), check the size of the
+redacted texts, cut batches on the redacted texts, then for each batch reserve with that batch's own
+count, send, settle. A text that cannot be redacted fails the whole call before anything is reserved
+or sent (RedactionFailed, a 503). The redactor is required: None means redaction is off (the row's
+count stays NULL); forgetting it is a TypeError, not a silent leak.
 
 The provider call is passed in (core/openai_embeddings.py is OpenAI's), so no SDK is imported here.
 """

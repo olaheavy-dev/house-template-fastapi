@@ -1,5 +1,7 @@
-"""The framework-neutral half of personal-data redaction (#78, docs/decisions/0006): walking the
-strings of a request and putting the originals back into an answer.
+"""The framework-neutral half of personal-data redaction.
+
+Walking the strings of a request and putting the originals back into an answer.
+Why: olaheavy-dev/house-template-fastapi docs/decisions/0006.
 
 `walk_data` and `walk_text` call a function on every string of plain data or of JSON text (with the
 field name in front of it as context); `walk_definition` and `walk_output_schema` do the same for a

@@ -1,8 +1,9 @@
-"""Live checks of personal-data redaction with the real provider (#78, decision 0006). The offline
-tests prove the detectors on a synthetic corpus; these prove what a mock cannot: that the bytes the
-real SDK puts on the wire hold none of the seeded values, and that a real model hands placeholders
-back intact so a user still sees their own name and email. They run through the shared harness, so
-they hold for whichever framework the project chose.
+"""Live checks of personal-data redaction with the real provider
+(olaheavy-dev/house-template-fastapi decision 0006). The offline tests prove the detectors on a
+synthetic corpus; these prove what a mock cannot: that the bytes the real SDK puts on the wire hold
+none of the seeded values, and that a real model hands placeholders back intact so a user still sees
+their own name and email. They run through the shared harness, so they hold for whichever framework
+the project chose.
 
 Spend: the whole file is meant to cost a few cents. Run it with a small cap, for example
 `LLM_EVAL=1 LLM_DAILY_BUDGET_USD=0.10 pytest tests/evals/test_redaction_evals.py -m eval`, and a

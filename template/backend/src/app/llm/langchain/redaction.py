@@ -1,4 +1,6 @@
-"""Personal-data redaction around a LangChain chat model (#78, docs/decisions/0006).
+"""Personal-data redaction around a LangChain chat model.
+
+Why: olaheavy-dev/house-template-fastapi docs/decisions/0006.
 
 `RedactingChatModel` wraps the gateway's provider model. Before a request goes out it replaces
 contact, bank and ID numbers and the values the app named (`redaction_scope`) by placeholders such
