@@ -40,9 +40,11 @@ langchain = [
     "langsmith>=0.14.12",
 ]
 # Microsoft Agent Framework. Pinned exactly and moved together by hand (why:
-# https://github.com/olaheavy-dev/house-template-fastapi/blob/main/docs/decisions/0002-dependencies-as-extras-in-one-lockfile.md): the
-# Anthropic package is a beta whose releases need a matching core, and Dependabot never merges
-# these (`.github/dependabot.yml` groups them for review). msgspec comes in with the framework.
+# https://github.com/olaheavy-dev/house-template-fastapi/blob/main/docs/decisions/0002-dependencies-as-extras-in-one-lockfile.md):
+# the Anthropic package is a beta whose releases need a matching core, so review every update of
+# these as a major one and never auto-merge it. A `maf-packages` group in `.github/dependabot.yml`
+# (patterns `agent-framework*` and `msgspec`) keeps them in a pull request of their own; add the
+# group if your file has none. msgspec comes in with the framework.
 # Cannot be installed with `langchain` (see [tool.uv] conflicts below).
 maf = [
     "agent-framework-anthropic==1.0.0b261106",
