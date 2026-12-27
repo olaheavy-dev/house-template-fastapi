@@ -201,6 +201,8 @@ INTENDED: dict[str, str] = {
         "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
     "backend/tests/test_llm_redaction_corpus.py":
         "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "mk/fastapi.mk":
+        "make check-fast runs the backend tests with a base that has check-quick (olaheavy-dev/layover#258)",
 }
 
 # DEPENDABOT_*: what Dependabot updates in this repository's rendered output

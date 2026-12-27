@@ -701,7 +701,8 @@ def test_the_image_installs_the_answered_extras(render, database, storage, llm):
     assert "uv --directory backend lock\n" in mk
 
 
-ALWAYS_TARGETS = {"install-fastapi", "check-fastapi", "check-fast-fastapi", "lock", "dev", "test",
+ALWAYS_TARGETS = {"install-fastapi", "check-fastapi", "check-fast-fastapi", "test-fast-fastapi", "lock",
+                  "dev", "test",
                   "image", "up"}
 DATABASE_TARGETS = {"db-up", "migrate", "migration"}
 LLM_TARGETS = {"llm-report", "record-llm", "eval"}  # the evals run on either framework
