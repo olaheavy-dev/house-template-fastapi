@@ -155,6 +155,8 @@ INTENDED: dict[str, str] = {
         "through the shared harness; a stored conversation read back after a restart (#35)",
     "backend/tests/evals/test_redaction_evals.py":
         "through the shared harness, so both frameworks have them (#35)",
+    "backend/tests/test_db.py":
+        "ping tests that need no network route (olaheavy-dev/layover#129)",
 }
 
 # DEPENDABOT_*: what Dependabot updates in this repository's rendered output

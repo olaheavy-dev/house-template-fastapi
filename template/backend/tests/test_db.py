@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 import shutil
+import time
 from pathlib import Path
+from typing import NoReturn
 
 import httpx
+import psycopg
 import pytest
 from alembic import command
 from alembic.script import ScriptDirectory
@@ -11,7 +15,7 @@ from asgi_lifespan import LifespanManager
 from fastapi import FastAPI
 from pydantic import ValidationError
 from sqlalchemy import text
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import SessionDep, create_engine, ping
@@ -102,14 +106,44 @@ async def test_ready_fails_when_the_database_is_unreachable() -> None:
     assert response.json()["failing"] == ["database"]
 
 
-async def test_ping_gives_up_instead_of_hanging() -> None:
-    # 10.255.255.1 is unroutable: without a bound the connect would wait for the TCP timeout.
+async def test_ping_gives_up_instead_of_hanging(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A host that drops packets makes the connect wait for the TCP timeout. The test makes that
+    # wait itself, so it doesn't depend on whether this machine's network drops or refuses an
+    # address: SQLAlchemy opens each connection through AsyncConnection.connect. This fakes only
+    # the network; queries are tested against a real PostgreSQL above.
+    async def connect_that_hangs(*args: object, **kwargs: object) -> NoReturn:
+        await asyncio.sleep(30)
+        raise AssertionError("ping waited for the whole connect")
+
+    monkeypatch.setattr(psycopg.AsyncConnection, "connect", connect_that_hangs)
     engine = create_engine(
-        Settings.model_validate({"database_url": "postgresql+psycopg://app:app@10.255.255.1/app"})
+        Settings.model_validate({"database_url": "postgresql+psycopg://app:app@db.invalid/app"})
     )
-    with pytest.raises(TimeoutError):
-        await ping(engine, seconds=0.5)
-    await engine.dispose()
+    started = time.monotonic()
+    try:
+        with pytest.raises(TimeoutError):
+            await ping(engine, seconds=0.5)
+    finally:
+        await engine.dispose()
+    # Wall clock is right: the test checks how long a wait lasts. The limit is far above the
+    # 0.5 s allowed and far below the 30 s hang it must beat.
+    assert time.monotonic() - started < 5
+
+
+async def test_ping_reports_a_refused_connection_at_once() -> None:
+    # Nothing listens on port 1, so the connect is refused: ping passes the error on, no wait.
+    # No match on the message: libpq translates it. The bound is well above the 3 s allowed,
+    # so a slow refusal fails the time check instead of turning into a TimeoutError.
+    engine = create_engine(
+        Settings.model_validate({"database_url": "postgresql+psycopg://app:app@127.0.0.1:1/app"})
+    )
+    started = time.monotonic()
+    try:
+        with pytest.raises(OperationalError):
+            await ping(engine, seconds=10)
+    finally:
+        await engine.dispose()
+    assert time.monotonic() - started < 3
 
 
 def test_a_template_update_never_collides_with_project_migrations(
