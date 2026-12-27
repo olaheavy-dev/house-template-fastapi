@@ -177,6 +177,14 @@ INTENDED: dict[str, str] = {
         "the rule says the app refuses ENABLE_SENSITIVE_DATA; no test leaves a global tracer provider (olaheavy-dev/layover#161)",
     "backend/tests/test_llm_maf_surface.py":
         "full references in comments, a true maf grouping comment and tenacity in the maf extra (olaheavy-dev/layover#109, #76, #198)",
+    "backend/tests/models.py":
+        "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
+    "backend/tests/recording.py":
+        "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
+    "backend/tests/test_recording_keys.py":
+        "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
+    "backend/tests/test_llm_maf_cassettes.py":
+        "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
 }
 
 # DEPENDABOT_*: what Dependabot updates in this repository's rendered output

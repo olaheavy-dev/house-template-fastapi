@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
+import sys
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -38,12 +40,11 @@ from app.llm.core.usage import Usage
 from app.llm.maf.gateway import Gateway
 from app.llm.maf.steps import step_limit_reached
 from app.settings import Settings
-from tests.models import CHAT_MODEL
+from tests.models import ANTHROPIC_MODEL, CHAT_MODEL
 
 pytestmark = pytest.mark.anyio
 
 CASSETTES = Path(__file__).parent / "cassettes" / "test_llm_maf_cassettes"
-ANTHROPIC_MODEL = "anthropic:claude-haiku-5-5"
 DAY = date(2026, 1, 8)
 EMAIL = "priya.shah@example.com"
 RECORD_COMMAND = "see the module notes of tests/test_llm_maf_cassettes.py"
@@ -316,3 +317,20 @@ def test_the_maf_cassettes_hold_no_credentials_or_personal_data() -> None:
             EMAIL,
         ):
             assert marker not in text, (cassette.name, marker)
+
+
+def test_a_recording_is_refused_before_any_test_without_every_cassettes_key() -> None:
+    # `make record-llm` rewrites every cassette, the Anthropic ones too: a missing key must stop
+    # the run before the first call. The inner run selects a file that calls no model.
+    env = {**os.environ, "OPENAI_API_KEY": "not-a-real-key", "ANTHROPIC_API_KEY": ""}
+    env.pop("LLM_EVAL", None)
+    inner = subprocess.run(  # this interpreter, with fixed arguments
+        [sys.executable, "-m", "pytest", "tests/test_recording_keys.py", "--record-mode=rewrite"],
+        cwd=Path(__file__).parents[1],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert inner.returncode == 2, inner.stdout
+    assert "set ANTHROPIC_API_KEY" in inner.stdout + inner.stderr
