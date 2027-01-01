@@ -48,8 +48,8 @@ langchain = [
 # Cannot be installed with `langchain` (see [tool.uv] conflicts below).
 maf = [
     "agent-framework-anthropic==1.0.0b261106",
-    "agent-framework-core==1.25.0",
-    "agent-framework-openai==1.18.1",
+    "agent-framework-core==1.29.0",
+    "agent-framework-openai==1.19.1",
     "msgspec==0.22.0",
     # MAF's MCP tool imports it when it lists tools; only the framework's `all` extra brings it.
     "tenacity>=9.2.1,<10",
