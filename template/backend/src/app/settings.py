@@ -155,7 +155,7 @@ class Settings(BaseSettings):
         ):
             raise ValueError(
                 "AGENT_MAX_STEPS was replaced by AGENT_MAX_MODEL_CALLS. Delete AGENT_MAX_STEPS "
-                "from backend/.env and from every environment the app runs in. The old value V "
+                "from .env and from every environment the app runs in. The old value V "
                 "allowed ceil(V / 2) model calls (25 allowed 13); the new setting counts model "
                 "calls and defaults to 13, so set it only to change that."
             )

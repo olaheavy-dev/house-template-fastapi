@@ -52,6 +52,10 @@ REMOVED_FILES = {
 # Not compared: file modes, symlinks and empty directories (the template has no tracked
 # executables today).
 INTENDED: dict[str, str] = {
+    ".github/workflows/publish-api.yml":
+        "quotes the image's folder, which a project can choose (backend_dir)",
+    ".copier-answers.fastapi.yml":
+        "records backend_dir, the folder from the base answers (default backend)",
     "backend/src/app/llm/core/context.py":
         "the context report and the trim policy, framework-free (#46 PR 1)",
     "backend/src/app/llm/langchain/context.py":
@@ -86,6 +90,8 @@ INTENDED: dict[str, str] = {
         "the maf extra with exact pins, [tool.uv] conflicts, the MAF packages in the import contract (#35)",
     "backend/src/app/llm/core/openai_embeddings.py":
         "openai_client takes an optional http_client, a test seam for the MAF gateway's SDK client (#35)",
+    "backend/src/app/storage.py":
+        "the message names .env without the folder, which a project can choose (backend_dir)",
     "backend/src/app/settings.py":
         "hide_input_in_errors: a validation error never echoes the value given (#35)",
     "backend/tests/test_llm_parity_redaction.py":
@@ -312,6 +318,7 @@ def test_database_off_render_matches_baseline(tmp_path):
     baseline = files_of(render_at(tmp_path / "baseline", BASELINE_REF, database=False))
     head = files_of(render_at(tmp_path / "head", "HEAD", database=False))
     shared = {path: INTENDED[path] for path in (
+        ".copier-answers.fastapi.yml", ".github/workflows/publish-api.yml", "backend/src/app/storage.py",
         ".claude/rules/fastapi.md", "backend/pyproject.toml", "backend/src/app/settings.py",
         "backend/src/app/limits.py", "backend/src/app/log.py", "backend/src/app/problems.py",
         "backend/tests/test_limits.py", "backend/tests/test_problems.py",

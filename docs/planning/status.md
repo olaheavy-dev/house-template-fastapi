@@ -2,14 +2,15 @@
 
 The handover for this repository. Update it in any pull request that changes what is done, open or next, a decision, a plan or the backlog, and overwrite it at the end of each session (house rules, agent-workflows v0.6.0).
 
-Last updated: 27 Dec 2026.
+Last updated: 1 Jan 2027.
 
 ## Where things stand
 
 - **Released:** v0.11.0 (14 Nov 2026, release PR #133): the context-window report (#131, #46 PR 1). Before it, 0.10.1 (13 Nov) was a dependency update and 0.10.0 added the `llm: maf` answer (epic #35).
 - **0.11.1** (#139) is released: the Dependabot updates #135, #136 and #140, and the `exclude-newer` change (#138).
 - **Open pull requests** (27 Dec 2026): Dependabot #148, #150, #151, #154, #157, #159, #160 and #161. Check GitHub for the current list. #148 (MAF packages) edits the lines next to this branch's change to the `maf` extra, so expect a conflict in `template/backend/pyproject.toml`.
-- **27 Dec 2026:** fixes carried up from Layover, on branch `feat/layover-upstreams`, not yet merged: olaheavy-dev/layover#129, #160, #161 (points 1 and 3), #109, #76 (comment), #198 (`tenacity` in the `maf` extra: the owner approves it by merging), #243, #382 and this layer's part of #258. Upgrade notes are in the README.
+- **1 Jan 2027:** the backend can go in another folder (`backend_dir` in the base answers). Release this layer and the Next.js one before the base version that asks the question: an older layer ignores it. Once all three are released, add a CI job that runs `make check` on a project with chosen folders.
+- **1 Jan 2027:** fixes carried up from Layover are merged (#165): olaheavy-dev/layover#129, #160, #161 (points 1 and 3), #109, #76 (comment), #198 (`tenacity` in the `maf` extra: the owner approves it by merging), #243, #382 and this layer's part of #258. Upgrade notes are in the README.
 - **18 Nov 2026:** uv now skips packages uploaded in the last 7 days (`exclude-newer = "7 days"`, root and `template/backend`), after the malicious `agent-framework` 1.26.1 and 1.26.2 on 17 Nov. Founder: "Yes, all three repos (Recommended)". Recorded in the register in `docs/decisions/README.md`.
 - **#35 (MAF):** closed on 13 Nov 2026, with every planned PR merged. Its leftover is #127.
 

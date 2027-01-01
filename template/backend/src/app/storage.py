@@ -192,5 +192,5 @@ if __name__ == "__main__":  # `make storage-up` runs this after starting the loc
     from app.settings import get_settings
 
     if get_settings().storage_bucket is None:
-        raise SystemExit("Set STORAGE_BUCKET (backend/.env) to use storage.")
+        raise SystemExit("Set STORAGE_BUCKET (in .env or the environment) to use storage.")
     create_bucket(get_settings())

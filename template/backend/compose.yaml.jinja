@@ -44,7 +44,7 @@ services:
       STORAGE_PUBLIC_ENDPOINT_URL: http://localhost:${STORAGE_PORT:-9000}
 {%- endif %}
     env_file:
-      # Keys and other settings from backend/.env, when there is one; the values above win.
+      # Keys and other settings from {{ backend_dir }}/.env, when there is one; the values above win.
       - path: .env
         required: false
     depends_on:

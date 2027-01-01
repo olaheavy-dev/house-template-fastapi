@@ -5,11 +5,11 @@
 # targets install only them. Add one by answering again (copier update) and running `make lock`.
 EXTRAS :={% if database %} --extra db{% endif %}{% if llm == 'langchain' %} --extra langchain{% endif %}{% if llm == 'maf' %} --extra maf{% endif %}{% if storage %} --extra storage{% endif %}
 
-BACKEND := uv --directory backend run --locked $(EXTRAS)
+BACKEND := uv --directory {{ backend_dir }} run --locked $(EXTRAS)
 {% if llm != 'none' %}comma := ,
-# Recording and evals call the real model, so they also read keys from backend/.env when it exists.
+# Recording and evals call the real model, so they also read keys from {{ backend_dir }}/.env when it exists.
 # Variables already set (the budget caps below) win over the file. The tests ignore it.
-LIVE := uv --directory backend run --locked $(EXTRAS) $(if $(wildcard backend/.env),--env-file .env)
+LIVE := uv --directory {{ backend_dir }} run --locked $(EXTRAS) $(if $(wildcard {{ backend_dir }}/.env),--env-file .env)
 {% endif %}
 INSTALLS += install-fastapi
 CHECKS += check-fastapi
@@ -19,8 +19,8 @@ FAST_TESTS += test-fast-fastapi
 
 .PHONY: install-fastapi check-fastapi check-fast-fastapi test-fast-fastapi lock dev test{% if database %} db-up{% endif %}{% if storage %} storage-up{% endif %}{% if database %} migrate migration{% endif %}{% if llm != 'none' %} record-llm eval{% endif %} image up{% if llm != 'none' %} llm-report{% endif %}
 
-install-fastapi: ## Install the backend's Python and dependencies (from backend/uv.lock)
-	uv --directory backend sync --locked $(EXTRAS)
+install-fastapi: ## Install the backend's Python and dependencies (from {{ backend_dir }}/uv.lock)
+	uv --directory {{ backend_dir }} sync --locked $(EXTRAS)
 
 check-fastapi: ## Backend: lint, format, types, import contracts and tests{% if database or storage %} (tests need Docker){% endif %}
 	$(BACKEND) ruff check
@@ -38,8 +38,8 @@ check-fast-fastapi: ## Backend: lint, format and types (the quick checks)
 test-fast-fastapi: ## Backend: the tests, as in make check{% if database or storage %} (they need Docker){% endif %}
 	{% if llm != 'none' %}env -u LLM_EVAL {% endif %}$(BACKEND) pytest
 
-lock: ## Update backend/uv.lock after changing backend/pyproject.toml
-	uv --directory backend lock
+lock: ## Update {{ backend_dir }}/uv.lock after changing {{ backend_dir }}/pyproject.toml
+	uv --directory {{ backend_dir }} lock
 
 dev: ## Run the API with reload on http://127.0.0.1:8000
 	$(BACKEND) fastapi dev
@@ -47,17 +47,17 @@ dev: ## Run the API with reload on http://127.0.0.1:8000
 test: ## Run the backend tests{% if llm != 'none' %} (LLM_EVAL is for make eval only, so it is unset here){% endif %}
 	{% if llm != 'none' %}env -u LLM_EVAL {% endif %}$(BACKEND) pytest
 
-{% if database %}db-up: ## Start the local PostgreSQL with pgvector (backend/compose/db/compose.yaml) and wait until it's healthy
+{% if database %}db-up: ## Start the local PostgreSQL with pgvector ({{ backend_dir }}/compose/db/compose.yaml) and wait until it's healthy
 	docker compose up -d --wait db
 
-{% endif %}{% if storage %}storage-up: ## Start the local S3-compatible storage (RustFS, backend/compose/storage/compose.yaml) and create the bucket
+{% endif %}{% if storage %}storage-up: ## Start the local S3-compatible storage (RustFS, {{ backend_dir }}/compose/storage/compose.yaml) and create the bucket
 	docker compose up -d --wait storage
 	$(BACKEND) python -m app.storage
 
 {% endif %}{% if llm != 'none' %}llm-report: ## Model spend from llm_call: make llm-report [days=7] [by=day,model] (by: day, model, prompt, feature)
 	$(BACKEND) python -m app.llm.core.report --days $(or $(days),7) --by $(or $(by),day$(comma)model)
 
-{% endif %}image: ## Build the API image from backend/Dockerfile
+{% endif %}image: ## Build the API image from {{ backend_dir }}/Dockerfile
 	docker compose build api
 
 up: ## Run the backend from its image: {% if database %}database, migrations once, then {% endif %}the API on http://127.0.0.1:8000
@@ -70,9 +70,9 @@ migration: ## Write a migration from model changes: make migration name="add cou
 	@test -n "$(name)" || { echo 'usage: make migration name="what changed"'; exit 2; }
 	$(BACKEND) alembic revision --autogenerate --head app@head -m "$(name)"
 {% endif %}{% if llm != 'none' %}
-record-llm: ## Re-record the cassettes with the models pinned in tests/models.py, with their provider keys set (shell or backend/.env): make record-llm [budget=0.50]
+record-llm: ## Re-record the cassettes with the models pinned in tests/models.py, with their provider keys set (shell or {{ backend_dir }}/.env): make record-llm [budget=0.50]
 	env -u LLM_EVAL LLM_DAILY_BUDGET_USD=$(or $(budget),0.50) $(LIVE) pytest -m vcr --record-mode=rewrite
 
-eval: ## Run the evals against the real model, with your LLM_MODEL, EMBEDDING_MODEL and its provider key set (shell or backend/.env): make eval [budget=1] (uploads to LangSmith when LANGSMITH_API_KEY is set)
+eval: ## Run the evals against the real model, with your LLM_MODEL, EMBEDDING_MODEL and its provider key set (shell or {{ backend_dir }}/.env): make eval [budget=1] (uploads to LangSmith when LANGSMITH_API_KEY is set)
 	LLM_EVAL=1 LLM_DAILY_BUDGET_USD=$(or $(budget),1) $(LIVE) pytest tests/evals -m eval
 {% endif %}

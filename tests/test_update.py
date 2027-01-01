@@ -45,7 +45,7 @@ def write_base(dst: Path, **overrides: object) -> None:
 def tagged_repo(tmp_path: Path) -> Path:
     """This working tree as a git repository tagged v100.0.0, then v100.0.1 with a small change."""
     repo = tmp_path / "template-repo"
-    shutil.copytree(ROOT, repo, ignore=SKIP)
+    shutil.copytree(ROOT, repo, ignore=SKIP, symlinks=True)
     git(repo, "init", "-q", "-b", "main")
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "chore: v100.0.0")

@@ -1,4 +1,4 @@
-# Owned by house-template-fastapi. Publishes the API image (backend/Dockerfile) through base's
+# Owned by house-template-fastapi. Publishes the API image ({{ backend_dir }}/Dockerfile) through base's
 # reusable workflow, which builds it, pushes it by digest to GHCR and attests its provenance and
 # SBOM. Every push to main publishes; deploy the digest this run outputs, never a tag.
 name: Publish API image
@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths:
-      - backend/**
+      - {{ backend_dir }}/**
       - .github/workflows/publish-api.yml
       - .github/workflows/publish-image.yml
   workflow_dispatch:
@@ -32,4 +32,4 @@ jobs:
       artifact-metadata: write # storage record for the image
     with:
       image: api
-      context: backend
+      context: "{{ backend_dir }}"
