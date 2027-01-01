@@ -1,7 +1,7 @@
 """Personal-data redaction in the framework-neutral core (#78): no database, no framework, no model.
 
-Every expected value is worked out by hand from the rules in docs/decisions/0006 and the numbers
-below, not by running the code:
+Every expected value is worked out by hand from the rules in olaheavy-dev/house-template-fastapi
+docs/decisions/0006 and the numbers below, not by running the code:
 
 - Phones are from Ofcom's drama ranges (07700 900xxx, 020 7946 0xxx), which are never allocated.
 - IBAN GB82 WEST 1234 5698 7654 32 is the standard example and passes mod 97.

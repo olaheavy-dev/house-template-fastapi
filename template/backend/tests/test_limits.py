@@ -29,6 +29,10 @@ def small_app() -> FastAPI:
     async def notes(note: Note) -> str:
         return note.text
 
+    @app.post("/shelves/{shelf_id}/notes")
+    async def shelf_notes(shelf_id: str, note: Note) -> str:
+        return note.text
+
     return app
 
 
@@ -74,3 +78,26 @@ async def test_a_streamed_body_to_a_typed_endpoint_is_a_413_not_a_parse_error(
     )
     assert response.status_code == 413
     assert response.headers["content-type"] == "application/problem+json"
+
+
+async def test_a_refusal_before_routing_never_echoes_the_path(small_app: FastAPI) -> None:
+    # The declared length is refused before a route is matched, so there is no template to name.
+    response = await post(small_app, "/shelves/PRIVATE-ID/notes", content=b"x" * 11)
+    assert response.json()["instance"] == "unmatched"
+    assert "PRIVATE-ID" not in response.text
+
+
+async def test_a_refusal_while_reading_names_the_route_template(small_app: FastAPI) -> None:
+    async def chunks() -> AsyncIterator[bytes]:
+        yield b'{"text": "'
+        yield b"0123456789"
+        yield b'"}'
+
+    response = await post(
+        small_app,
+        "/shelves/PRIVATE-ID/notes",
+        content=chunks(),
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 413
+    assert response.json()["instance"] == "/shelves/%7Bshelf_id%7D/notes"

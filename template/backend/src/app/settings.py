@@ -132,7 +132,8 @@ class Settings(BaseSettings):
     # Leave prompts and answers out of traces when they may hold personal data.
     langsmith_hide_inputs: bool = False
     langsmith_hide_outputs: bool = False
-    # Personal-data redaction (#78, docs/decisions/0006): before a request goes to the model
+    # Personal-data redaction (olaheavy-dev/house-template-fastapi docs/decisions/0006):
+    # before a request goes to the model
     # provider, contact, bank and ID numbers in common formats and the values the app names
     # (`redaction_scope`) are replaced by placeholders, and put back in the answer. Not complete,
     # and not anonymisation. "off" sends text as it is and records no count. With it on, LangSmith

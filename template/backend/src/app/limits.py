@@ -9,9 +9,10 @@ the API, so the cap can be small.
 from __future__ import annotations
 
 from starlette.exceptions import HTTPException
+from starlette.requests import Request
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.problems import problem_response
+from app.problems import instance_of, problem_response
 
 
 class _TooLarge(HTTPException):
@@ -61,7 +62,9 @@ class BodyLimit:
 
     async def _refuse(self, scope: Scope, receive: Receive, send: Send) -> None:
         response = problem_response(
-            413, detail=f"The request body is over {self.max_bytes} bytes.", instance=scope["path"]
+            413,
+            detail=f"The request body is over {self.max_bytes} bytes.",
+            instance=instance_of(Request(scope)),
         )
         await response(scope, receive, send)
 

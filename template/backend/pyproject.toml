@@ -39,15 +39,20 @@ langchain = [
     "langgraph-checkpoint-postgres>=3.2.0",
     "langsmith>=0.14.12",
 ]
-# Microsoft Agent Framework (docs/decisions/0002). Pinned exactly and moved together by hand: the
-# Anthropic package is a beta whose releases need a matching core, and Dependabot never merges
-# these (`.github/dependabot.yml` groups them for review). msgspec comes in with the framework.
+# Microsoft Agent Framework. Pinned exactly and moved together by hand (why:
+# https://github.com/olaheavy-dev/house-template-fastapi/blob/main/docs/decisions/0002-dependencies-as-extras-in-one-lockfile.md):
+# the Anthropic package is a beta whose releases need a matching core, so review every update of
+# these as a major one and never auto-merge it. A `maf-packages` group in `.github/dependabot.yml`
+# (patterns `agent-framework*` and `msgspec`) keeps them in a pull request of their own; add the
+# group if your file has none. msgspec comes in with the framework.
 # Cannot be installed with `langchain` (see [tool.uv] conflicts below).
 maf = [
     "agent-framework-anthropic==1.0.0b261106",
     "agent-framework-core==1.25.0",
     "agent-framework-openai==1.18.1",
     "msgspec==0.22.0",
+    # MAF's MCP tool imports it when it lists tools; only the framework's `all` extra brings it.
+    "tenacity>=9.2.1,<10",
 ]
 storage = [
     "boto3>=1.43.118",
@@ -130,14 +135,14 @@ files = ["src", "tests"]
 
 [tool.pytest]
 testpaths = ["tests"]
-# Evals call the real model, so only `make eval` selects them.
+# Evals call the real model, so only `make eval` (there with a model gateway) selects them.
 addopts = ["-q", "--strict-markers", "--strict-config", "-m", "not eval"]
 markers = ["eval: calls the real model; run with make eval"]
 xfail_strict = true
 filterwarnings = [
     "error",
     # langsmith's pytest plugin (0.14.17, the latest) calls asyncio.iscoroutinefunction, which
-    # Python 3.14 deprecates, while pytest loads it. Remove this line once langsmith stops (#59).
+    # Python 3.14 deprecates, while pytest loads it. Remove this line once langsmith stops (olaheavy-dev/house-template-fastapi#59).
     "ignore:'asyncio.iscoroutinefunction' is deprecated:DeprecationWarning:langsmith",
 ]
 
@@ -175,7 +180,7 @@ ignore_imports = [
     "app.llm.maf.errors -> anthropic",
     "app.llm.maf.gateway -> anthropic",
 ]
-# The gateway is optional (#29): without the database it is not there, and the ignores match
+# The gateway is optional (olaheavy-dev/house-template-fastapi#29): without the database it is not there, and the ignores match
 # nothing. "none" also hides a stale ignore in a project with the database (if
 # app.llm.core.openai_embeddings is renamed, say): update the ignores whenever the gateway's modules
 # move.

@@ -235,3 +235,26 @@ def test_importing_the_core_errors_loads_no_framework() -> None:
         [sys.executable, "-c", code], capture_output=True, text=True, check=True
     )
     assert result.stdout.strip() == "[]"
+
+
+async def test_a_failed_call_on_an_id_route_logs_and_shows_no_id(
+    app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    @app.get("/threads/{thread_id}/mapped")
+    async def mapped(thread_id: str) -> None:
+        raise ProviderError(K.RATE_LIMITED, source="RateLimitError")
+
+    @app.get("/threads/{thread_id}/bug")
+    async def bug(thread_id: str) -> None:
+        raise ProviderError(K.INVALID_REQUEST, source="BadRequestError")
+
+    with capture_logs() as logs:
+        responses = [await client.get(f"/threads/PRIVATE-ID/{name}") for name in ("mapped", "bug")]
+    assert [r.json()["instance"] for r in responses] == [
+        "/threads/%7Bthread_id%7D/mapped",
+        "/threads/%7Bthread_id%7D/bug",
+    ]
+    assert [e["path"] for e in logs if e["event"] == "llm_error"] == [
+        "/threads/{thread_id}/mapped",
+        "/threads/{thread_id}/bug",
+    ]

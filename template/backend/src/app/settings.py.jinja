@@ -164,7 +164,8 @@ class Settings(BaseSettings):
     # redaction keeps from the provider.
     enable_sensitive_data: bool = False
 {%- endif %}
-    # Personal-data redaction (#78, docs/decisions/0006): before a request goes to the model
+    # Personal-data redaction (olaheavy-dev/house-template-fastapi docs/decisions/0006):
+    # before a request goes to the model
     # provider, contact, bank and ID numbers in common formats and the values the app names
     # (`redaction_scope`) are replaced by placeholders, and put back in the answer. Not complete,
     # and not anonymisation. "off" sends text as it is and records no count.{% if llm == 'langchain' %} With it on, LangSmith

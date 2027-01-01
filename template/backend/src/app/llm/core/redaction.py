@@ -1,4 +1,6 @@
-"""Personal-data redaction, the same for every framework (#78, docs/decisions/0006).
+"""Personal-data redaction, the same for every framework.
+
+Why: olaheavy-dev/house-template-fastapi docs/decisions/0006.
 
 Before text goes to a model provider, values that look like contact, bank or ID numbers, and the
 exact values the app names, are replaced by placeholders such as [EMAIL_1]. After the answer comes

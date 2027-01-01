@@ -1,4 +1,6 @@
-"""Personal-data redaction for MAF chat calls (#78, docs/decisions/0006).
+"""Personal-data redaction for MAF chat calls.
+
+Why: olaheavy-dev/house-template-fastapi docs/decisions/0006.
 
 `RedactionMiddleware` is the outer of the gateway's two chat middleware. Before a request goes down
 the chain it replaces contact, bank and ID numbers and the values the app named (`redaction_scope`)

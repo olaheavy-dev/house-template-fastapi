@@ -8,3 +8,5 @@ To record with another model, change CHAT_MODEL (and EMBEDDING_MODEL) here, then
 
 CHAT_MODEL = "openai:gpt-6-luna"
 EMBEDDING_MODEL = "openai:text-embedding-3-small"
+# The second provider's model, for the cassettes that are recorded once per provider (`llm: maf`).
+ANTHROPIC_MODEL = "anthropic:claude-haiku-5-5"

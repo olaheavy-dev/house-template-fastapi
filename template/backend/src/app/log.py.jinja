@@ -108,6 +108,29 @@ def _route_stdlib_logging(
 {%- endif %}
 
 
+UNMATCHED = "unmatched"
+
+
+def route_template(request: Request) -> str:
+    """The matched route's template, router prefixes included (`/v1/courses/{course_id}`), never
+    the raw path: an ID or any other value in a URL stays out of logs, spans and error bodies. A
+    request that matched no route gets the fixed placeholder `unmatched`."""
+    template = getattr(request.scope.get("fastapi.telemetry"), "route", None)
+    if not template:
+        # Without telemetry, `scope["route"].path` lacks the prefixes of the including routers;
+        # FastAPI keeps the whole path here (tests/test_problems.py fails if that moves).
+        context = request.scope.get("fastapi", {}).get("effective_route_context")
+        template = getattr(context, "path_format", None)
+    return template or getattr(request.scope.get("route"), "path", None) or UNMATCHED
+
+
+def _keep_ids_out_of_the_span(request: Request) -> None:
+    """FastAPI's request span records the raw `url.path`; put the route's template there."""
+    span = getattr(request.scope.get("fastapi.telemetry"), "span", None)
+    if span is not None:
+        span.set_attribute("url.path", route_template(request))
+
+
 async def request_context(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
@@ -118,7 +141,10 @@ async def request_context(
     # Kept on the request too: the 500 handler runs outside this middleware and adds it itself.
     request.state.request_id = request_id
     started = time.perf_counter()
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    finally:
+        _keep_ids_out_of_the_span(request)
     response.headers[REQUEST_ID_HEADER] = request_id
     # The route's template (/courses/{course_id}), not the path: ids and other values in URLs
     # stay out of the logs. Unhandled errors are logged by the 500 handler instead.

@@ -30,3 +30,10 @@ def test_an_empty_or_blank_key_counts_as_missing() -> None:
     assert missing_recording_keys("openai:a", "openai:b", {"OPENAI_API_KEY": ""}) == [
         "OPENAI_API_KEY"
     ]
+
+
+def test_a_cassette_recorded_with_another_provider_needs_its_key_too() -> None:
+    env = {"OPENAI_API_KEY": "k"}
+    assert missing_recording_keys("openai:a", "openai:b", env, also=["anthropic:c"]) == [
+        "ANTHROPIC_API_KEY"
+    ]

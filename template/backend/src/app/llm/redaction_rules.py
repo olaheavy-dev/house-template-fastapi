@@ -1,4 +1,6 @@
-"""What counts as personal data to remove: the project's list of detectors (#78, decision 0006).
+"""What counts as personal data to remove: the project's list of detectors.
+
+Why: olaheavy-dev/house-template-fastapi decision 0006.
 
 This file is yours, like prices.py: edit, add or remove detectors, and a template update leaves it
 alone. Each is a RegexDetector (pattern, an optional check such as a checksum, an optional word that

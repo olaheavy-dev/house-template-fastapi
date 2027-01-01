@@ -148,9 +148,9 @@ def build(i: int) -> Document:
 
 LEAK_CORPUS: tuple[Document, ...] = tuple(build(i) for i in range(len(NAMES)))
 
-# Known misses of the default detectors (decision 0006, issue #97): logged as feedback by the live
-# eval, never asserted. A name that is not the app's own, a free-form address, a NINO written
-# without its last letter.
+# Known misses of the default detectors (olaheavy-dev/house-template-fastapi decision 0006,
+# olaheavy-dev/house-template-fastapi#97): logged as feedback by the live eval, never asserted. A
+# name that is not the app's own, a free-form address, a NINO written without its last letter.
 KNOWN_MISSES: tuple[tuple[str, str], ...] = (
     ("a third party's name", "The previous tenant, Gerald Pike, left a forwarding note."),
     ("a free-form address", "Post goes to 41 Quarry Lane, Otley."),

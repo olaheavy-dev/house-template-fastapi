@@ -30,7 +30,8 @@ import structlog
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.problems import Problem, problem_response
+from app.log import route_template
+from app.problems import Problem, instance_of, problem_response
 
 __all__ = [
     "DEFAULT_RETRY_AFTER",
@@ -175,7 +176,7 @@ def failure_response(
 ) -> JSONResponse:
     """The problem response for a failed model call, logged as llm_error. `error` is what was
     raised; its traceback is logged when the failure is a bug (no outcome)."""
-    path = request.url.path
+    path = route_template(request)  # never the raw path: it can hold an ID
     answer = outcome(kind)
     if answer is None:  # an invalid request the app built: a bug, handled like any other
         # The type names of the error and of what it was raised from, never a traceback: a
@@ -184,10 +185,11 @@ def failure_response(
         log.error(
             "llm_error", kind=source, path=path, chain=_type_names(error), where=_where(error)
         )
-        return problem_response(500, instance=path)
+        return problem_response(500, instance=instance_of(request))
     log.warning("llm_error", kind=source, status=answer.status, path=path)
     headers = {"Retry-After": retry_after or DEFAULT_RETRY_AFTER} if answer.retry else {}
-    return problem_response(answer.status, detail=answer.detail, instance=path, headers=headers)
+    instance = instance_of(request)
+    return problem_response(answer.status, detail=answer.detail, instance=instance, headers=headers)
 
 
 async def _provider_error(request: Request, exc: Exception) -> JSONResponse:

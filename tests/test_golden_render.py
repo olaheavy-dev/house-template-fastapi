@@ -155,6 +155,44 @@ INTENDED: dict[str, str] = {
         "through the shared harness; a stored conversation read back after a restart (#35)",
     "backend/tests/evals/test_redaction_evals.py":
         "through the shared harness, so both frameworks have them (#35)",
+    "backend/tests/test_db.py":
+        "ping tests that need no network route (olaheavy-dev/layover#129)",
+    "backend/src/app/log.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/src/app/problems.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/src/app/limits.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/src/app/db.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/tests/test_problems.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/tests/test_limits.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/tests/test_telemetry.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/tests/test_llm_langchain_errors.py":
+        "route templates, never raw paths, in instances, logs and spans; database errors carry and log no values (olaheavy-dev/layover#160)",
+    "backend/tests/models.py":
+        "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
+    "backend/tests/recording.py":
+        "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
+    "backend/tests/test_recording_keys.py":
+        "record-llm asks for every cassette provider's key (olaheavy-dev/layover#243)",
+    "backend/src/app/llm/core/embeddings.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/src/app/llm/core/redaction.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/src/app/llm/redaction_rules.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/tests/evals/redaction_corpus.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/tests/test_llm_core_redaction.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "backend/tests/test_llm_redaction_corpus.py":
+        "redaction citations name whose decision record they mean (olaheavy-dev/layover#382)",
+    "mk/fastapi.mk":
+        "make check-fast runs the backend tests with a base that has check-quick (olaheavy-dev/layover#258)",
 }
 
 # DEPENDABOT_*: what Dependabot updates in this repository's rendered output
@@ -273,8 +311,11 @@ def test_database_off_render_matches_baseline(tmp_path):
     require_ref(BASELINE_REF)
     baseline = files_of(render_at(tmp_path / "baseline", BASELINE_REF, database=False))
     head = files_of(render_at(tmp_path / "head", "HEAD", database=False))
-    shared = {path: INTENDED[path] for path in (".claude/rules/fastapi.md", "backend/pyproject.toml",
-                                                "backend/src/app/settings.py")}
+    shared = {path: INTENDED[path] for path in (
+        ".claude/rules/fastapi.md", "backend/pyproject.toml", "backend/src/app/settings.py",
+        "backend/src/app/limits.py", "backend/src/app/log.py", "backend/src/app/problems.py",
+        "backend/tests/test_limits.py", "backend/tests/test_problems.py",
+        "backend/tests/test_telemetry.py", "mk/fastapi.mk")}
     problems = compare(baseline, head, shared)
     assert not problems, (f"The database-off render differs from BASELINE_REF {BASELINE_REF[:7]}:\n"
                           + "\n".join(problems))

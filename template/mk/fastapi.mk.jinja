@@ -1,5 +1,5 @@
 # Owned by house-template-fastapi. Included by the base Makefile; adds the backend's install and
-# checks to `make install`, `make check` and `make check-fast`.
+# checks to `make install`, `make check`, `make check-quick` and `make check-fast`.
 
 # The optional parts this project asked for (copier answers), as uv extras: the image and these
 # targets install only them. Add one by answering again (copier update) and running `make lock`.
@@ -14,8 +14,10 @@ LIVE := uv --directory backend run --locked $(EXTRAS) $(if $(wildcard backend/.e
 INSTALLS += install-fastapi
 CHECKS += check-fastapi
 FAST_CHECKS += check-fast-fastapi
+# Run by `make check-fast` after the quick checks; a base without check-quick ignores the list.
+FAST_TESTS += test-fast-fastapi
 
-.PHONY: install-fastapi check-fastapi check-fast-fastapi lock dev test{% if database %} db-up{% endif %}{% if storage %} storage-up{% endif %}{% if database %} migrate migration{% endif %}{% if llm != 'none' %} record-llm eval{% endif %} image up{% if llm != 'none' %} llm-report{% endif %}
+.PHONY: install-fastapi check-fastapi check-fast-fastapi test-fast-fastapi lock dev test{% if database %} db-up{% endif %}{% if storage %} storage-up{% endif %}{% if database %} migrate migration{% endif %}{% if llm != 'none' %} record-llm eval{% endif %} image up{% if llm != 'none' %} llm-report{% endif %}
 
 install-fastapi: ## Install the backend's Python and dependencies (from backend/uv.lock)
 	uv --directory backend sync --locked $(EXTRAS)
@@ -28,10 +30,13 @@ check-fastapi: ## Backend: lint, format, types, import contracts and tests{% if 
 	{% if llm != 'none' %}$(BACKEND) lint-imports --config llm-contracts.toml
 	{% endif %}{% if llm != 'none' %}env -u LLM_EVAL {% endif %}$(BACKEND) pytest
 
-check-fast-fastapi: ## Backend: lint, format and types (the pre-push and stop-hook checks)
+check-fast-fastapi: ## Backend: lint, format and types (the quick checks)
 	$(BACKEND) ruff check
 	$(BACKEND) ruff format --check
 	$(BACKEND) mypy src tests{% if database %} migrations{% endif %}
+
+test-fast-fastapi: ## Backend: the tests, as in make check{% if database or storage %} (they need Docker){% endif %}
+	{% if llm != 'none' %}env -u LLM_EVAL {% endif %}$(BACKEND) pytest
 
 lock: ## Update backend/uv.lock after changing backend/pyproject.toml
 	uv --directory backend lock

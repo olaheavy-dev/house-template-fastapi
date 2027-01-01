@@ -216,3 +216,68 @@ def test_env_example_picks_no_model_for_you():
     lines = (TEMPLATE / "backend/.env.example").read_text().splitlines()
     active = [line for line in lines if re.match(r"(LLM_MODEL|EMBEDDING_MODEL)=", line)]
     assert active == []
+
+
+def test_pyproject_references_name_their_repository(render):
+    # A bare "#59" or "docs/decisions/0002" copied into a project points at the project's own,
+    # unrelated issue or record.
+    text = (render() / "backend/pyproject.toml").read_text()
+    assert re.findall(r"(?<![\w/-])#\d+", text) == []
+    assert re.findall(r"(?<!house-template-fastapi/blob/main/)docs/decisions/\S*", text) == []
+
+
+@pytest.mark.parametrize("llm", ["langchain", "maf"])
+def test_redaction_text_names_whose_decision_record_it_cites(render, llm):
+    # "decision 0006" alone points at the project's own, unrelated record.
+    project = render(llm=llm)
+    bare = []
+    files = [*(project / "backend").rglob("*.py"), *(project / ".claude").rglob("*.md")]
+    for path in files:
+        # Join wrapped lines, comment markers included, so a citation split over two is whole.
+        text = re.sub(r"\s*\n\s*(#\s*)?", " ", path.read_text())
+        found = re.findall(r"(?<!house-template-fastapi )(?:docs/decisions/|[Dd]ecision )0006", text)
+        bare += [path.relative_to(project).as_posix() for _ in found]
+    assert bare == []
+
+
+# The parts of house-template-base's Makefile this layer's targets join: the version with
+# check-quick, and the one before it.
+NEW_BASE_MAKEFILE = """\
+FAST_CHECKS :=
+FAST_TESTS :=
+-include mk/*.mk
+check-quick: $(FAST_CHECKS)
+check-fast: check-quick $(FAST_TESTS)
+"""
+OLD_BASE_MAKEFILE = """\
+FAST_CHECKS :=
+-include mk/*.mk
+check-fast: $(FAST_CHECKS)
+"""
+
+
+def planned(project: Path, makefile: str, target: str) -> list[str]:
+    """The commands `make <target>` would run (make -n runs none of them)."""
+    (project / "Makefile").write_text(makefile)
+    done = subprocess.run(["make", "-n", target], cwd=project, capture_output=True, text=True,
+                          check=True)
+    return done.stdout.splitlines()
+
+
+@pytest.mark.parametrize("llm", ["langchain", "none"])
+def test_check_quick_skips_the_tests_and_check_fast_runs_them(render, llm):
+    project = render(llm=llm)
+    quick = planned(project, NEW_BASE_MAKEFILE, "check-quick")
+    fast = planned(project, NEW_BASE_MAKEFILE, "check-fast")
+    assert any("mypy" in line for line in quick)
+    assert not any("pytest" in line for line in quick)
+    # The same test command as make check, after the quick checks.
+    [full] = [line for line in planned(project, NEW_BASE_MAKEFILE, "check-fastapi")
+              if "pytest" in line]
+    assert fast == [*quick, full]
+
+
+def test_an_older_base_without_check_quick_still_runs_the_quick_checks(render):
+    fast = planned(render(), OLD_BASE_MAKEFILE, "check-fast")
+    assert any("mypy" in line for line in fast)
+    assert not any("pytest" in line for line in fast)
