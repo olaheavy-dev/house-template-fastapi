@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/olaheavy-dev/house-template-fastapi/compare/v0.11.1...v0.12.0) (2027-01-01)
+
+
+### Features
+
+* carry Layover's fixes and give check-fast the backend tests ([#165](https://github.com/olaheavy-dev/house-template-fastapi/issues/165)) ([80f0b54](https://github.com/olaheavy-dev/house-template-fastapi/commit/80f0b54151443d1e6c55d06ec0d035fc1a7df8e0))
+* follow the base's backend_dir, so the backend can go in another folder ([#167](https://github.com/olaheavy-dev/house-template-fastapi/issues/167)) ([7dd08e6](https://github.com/olaheavy-dev/house-template-fastapi/commit/7dd08e6aa31dfeb170ad56a42033229c695e7e6d))
+
 ## [0.11.1](https://github.com/olaheavy-dev/house-template-fastapi/compare/v0.11.0...v0.11.1) (2026-11-18)
 
 
