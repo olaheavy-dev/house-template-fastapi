@@ -22,7 +22,7 @@ make dev                           # with neither part: just the API
 
 The layer checks the base answers (the fastapi stack) and copies `container_images` from them into its own answer in `.copier-answers.fastapi.yml`, which is what lets `copier update` work; template files never read the base answers. `copy` and `recopy` refuse without `.copier-answers.base.yml`; `update` cannot check for it and carries on. The refusal comes after an interactive answer or `-d container_images=...` (without either, Copier stops earlier with "Question container_images is required"; the interactive flow is untested), and by then files may already be written. If this directory had no uncommitted work before the run (check `git status`), undo it with `git clean -fd` and `git checkout .`; otherwise remove only the files the run added. Then apply the base first and run it again.
 
-The code goes in `backend/`, or in the `backend_dir` of the base answers (needs a base version that asks for it), for example `apps/orders` in a project with several apps. Choose it before this layer is applied. Comments in the Python code still say `backend/` for this layer's folder.
+The code goes in `backend/`, or in the `backend_dir` of the base answers (needs a base version that asks for it), for example `apps/orders` in a project with several apps. Choose it before this layer is applied. To move it later, set the folder in the base answers (`copier update --trust -a .copier-answers.base.yml`), then update this layer: it stops before changing anything and prints the `git mv` command. Run that, and update again. Files you edited, and a few others, then get conflict markers: keep your side of `uv.lock`, run `make lock`, and settle the rest by hand. Comments in the Python code still say `backend/` for this layer's folder.
 
 ## Options
 
@@ -260,6 +260,8 @@ Recorded run ([PR #83](https://github.com/olaheavy-dev/house-template-fastapi/pu
 The layer now covers everything in its plan.
 
 ## Develop the template
+
+`template/` has a link to `template/backend` whose name is a Jinja expression: it writes the same files to a chosen folder. Edit `template/backend` only. On Windows, clone with Git's symlink support on (`core.symlinks`), or a chosen folder comes out as a one-line file.
 
 To re-record the model cassette or run the evals here, put `OPENAI_API_KEY=...` (and optionally `LANGSMITH_API_KEY=...`) in `template/backend/.env`; the evals also need `LLM_MODEL` and `EMBEDDING_MODEL` there, while recording uses the models pinned in `tests/models.py`. The `.env` file is git-ignored and Copier never copies it. Then from `template/backend`:
 

@@ -52,6 +52,8 @@ REMOVED_FILES = {
 # Not compared: file modes, symlinks and empty directories (the template has no tracked
 # executables today).
 INTENDED: dict[str, str] = {
+    ".github/workflows/publish-api.yml":
+        "quotes the image's folder, which a project can choose (backend_dir)",
     ".copier-answers.fastapi.yml":
         "records backend_dir, the folder from the base answers (default backend)",
     "backend/src/app/llm/core/context.py":
@@ -316,7 +318,7 @@ def test_database_off_render_matches_baseline(tmp_path):
     baseline = files_of(render_at(tmp_path / "baseline", BASELINE_REF, database=False))
     head = files_of(render_at(tmp_path / "head", "HEAD", database=False))
     shared = {path: INTENDED[path] for path in (
-        ".copier-answers.fastapi.yml", "backend/src/app/storage.py",
+        ".copier-answers.fastapi.yml", ".github/workflows/publish-api.yml", "backend/src/app/storage.py",
         ".claude/rules/fastapi.md", "backend/pyproject.toml", "backend/src/app/settings.py",
         "backend/src/app/limits.py", "backend/src/app/log.py", "backend/src/app/problems.py",
         "backend/tests/test_limits.py", "backend/tests/test_problems.py",

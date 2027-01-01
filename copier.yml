@@ -140,6 +140,10 @@ _tasks:
       already written files here. If this directory had no uncommitted work before this run (check
       git status), undo it with git clean -fd and git checkout . Otherwise remove only the files
       this run added. Then apply the base template and run this again." >&2; exit 1
+# An update that would change the folder stops until the code has been moved (see the script).
+_migrations:
+  - command: ["{{ _copier_python }}", "{{ _copier_conf.src_path }}/migrations/check_moved_folder.py", "{{ _copier_conf.answers_file }}"]
+    when: "{{ _stage == 'before' }}"
 _message_after_copy: |
   The FastAPI layer is in {{ backend_dir }}/. Next:
     1. make install && make check

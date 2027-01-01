@@ -13,6 +13,7 @@ from pathlib import Path
 import copier
 import pytest
 import yaml
+from copier.errors import TaskError
 
 from conftest import ROOT, TEMPLATE
 from test_golden_render import git
@@ -100,3 +101,51 @@ def test_an_update_keeps_to_the_folder_and_to_the_projects_own_edits(tagged_repo
     assert lock.read_text() == "the project's own lock\n"
     assert not (dst / "backend").exists()
     assert not list(dst.rglob("*.rej"))
+
+
+def set_base_folder(dst: Path, folder: str) -> None:
+    path = dst / ".copier-answers.base.yml"
+    path.write_text(yaml.safe_dump({**yaml.safe_load(path.read_text()), "backend_dir": folder}))
+
+
+@pytest.fixture
+def edited(tagged_repo, project) -> Path:  # noqa: F811
+    """A project with the code in backend/ and its own edits, whose base answers now say FOLDER."""
+    dst = project()
+    copy_layer(tagged_repo, dst, "v100.0.0")
+    for name in ("src/app/main.py", "uv.lock"):
+        path = dst / "backend" / name
+        path.write_text(path.read_text() + "# ours\n")
+    git(dst, "init", "-q", "-b", "main")
+    set_base_folder(dst, FOLDER)
+    git(dst, "add", "-A")
+    git(dst, "commit", "-q", "-m", "chore: start")
+    return dst
+
+
+@pytest.mark.parametrize("recorded", [True, False], ids=["recorded", "older layer without the answer"])
+def test_an_update_stops_while_the_code_is_in_the_old_folder(edited, capfd, recorded):
+    if not recorded:
+        path = edited / ANSWERS
+        path.write_text(path.read_text().replace("backend_dir: backend\n", ""))
+        git(edited, "commit", "-q", "-am", "chore: older answers")
+    before = files(edited)
+
+    with pytest.raises(TaskError):
+        update(edited, "v100.0.1")
+
+    assert f"mkdir -p apps && git mv backend {FOLDER}" in capfd.readouterr().err
+    assert files(edited) == before
+
+
+def test_after_git_mv_the_update_keeps_every_edit(edited):
+    (edited / "apps").mkdir()
+    git(edited, "mv", "backend", FOLDER)
+    git(edited, "commit", "-q", "-m", "chore: move")
+
+    update(edited, "v100.0.1")
+
+    for name in ("src/app/main.py", "uv.lock"):  # perhaps between conflict markers: never lost
+        assert "# ours\n" in (edited / FOLDER / name).read_text(), name
+    assert not (edited / "backend").exists()
+    assert yaml.safe_load((edited / ANSWERS).read_text())["backend_dir"] == FOLDER
