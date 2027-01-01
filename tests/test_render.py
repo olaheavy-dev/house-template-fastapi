@@ -65,7 +65,7 @@ def test_backend_files_need_no_per_project_values():
 
 def test_lockfile_is_project_owned_after_the_first_copy():
     config = yaml.safe_load((TEMPLATE.parent / "copier.yml").read_text())
-    assert "backend/uv.lock" in config["_skip_if_exists"]
+    assert "{{ backend_dir | d('backend') }}/uv.lock" in config["_skip_if_exists"]
 
 
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv not installed")

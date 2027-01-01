@@ -22,6 +22,8 @@ make dev                           # with neither part: just the API
 
 The layer checks the base answers (the fastapi stack) and copies `container_images` from them into its own answer in `.copier-answers.fastapi.yml`, which is what lets `copier update` work; template files never read the base answers. `copy` and `recopy` refuse without `.copier-answers.base.yml`; `update` cannot check for it and carries on. The refusal comes after an interactive answer or `-d container_images=...` (without either, Copier stops earlier with "Question container_images is required"; the interactive flow is untested), and by then files may already be written. If this directory had no uncommitted work before the run (check `git status`), undo it with `git clean -fd` and `git checkout .`; otherwise remove only the files the run added. Then apply the base first and run it again.
 
+The code goes in `backend/`, or in the `backend_dir` of the base answers (needs a base version that asks for it), for example `apps/orders` in a project with several apps. Choose it before this layer is applied. Comments in the Python code still say `backend/` for this layer's folder.
+
 ## Options
 
 Answers that switch parts of the backend on or off. Each default keeps today's output.

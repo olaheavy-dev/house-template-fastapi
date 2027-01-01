@@ -102,7 +102,7 @@ def live_runs_need_models_and_a_key(request: pytest.FixtureRequest) -> None:
     if missing:
         pytest.exit(
             f"evals call your model: set {' and '.join(missing)} in the shell or "
-            "backend/.env (their prices must be in app/llm/prices.py)",
+            ".env (their prices must be in app/llm/prices.py)",
             returncode=2,
         )
 

@@ -277,10 +277,12 @@ def test_copier_excludes_exactly_the_langchain_only_tests_from_other_frameworks(
 
     excluded = yaml.safe_load((ROOT / "copier.yml").read_text())["_exclude"]
     pattern = re.compile(
-        r"\{% if llm is defined and llm != 'langchain' %\}backend/tests/(test_llm_\w+\.py)\{% endif %\}"
+        r"\{% if llm is defined and llm != 'langchain' %\}\{\{ backend_dir \| d\('backend'\) \}\}"
+        r"/tests/(test_llm_\w+\.py)\{% endif %\}"
     )
     listed = {m.group(1) for entry in excluded if (m := pattern.fullmatch(entry))}
     # test_llm_redaction_observability.py and test_llm_redaction_wire.py are in the same list.
     assert listed == LANGCHAIN_ONLY
-    assert "{% if llm is defined and llm != 'maf' %}backend/tests/test_llm_maf_*.py{% endif %}" in excluded
+    assert ("{% if llm is defined and llm != 'maf' %}{{ backend_dir | d('backend') }}"
+            "/tests/test_llm_maf_*.py{% endif %}") in excluded
     assert {p.name for p in TESTS.glob("test_llm_maf_*.py")} == MAF_ONLY
