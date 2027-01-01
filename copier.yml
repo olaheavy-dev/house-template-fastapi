@@ -36,7 +36,8 @@ _exclude:
   - "!.env.example"
   # backend_dir: the code is in template/backend, and a link beside it has the chosen folder as its
   # name (an empty name, which Copier skips, for the default). Copier follows the link, so the same
-  # files are written there, and this drops the ones in backend/. The patterns below start with the
+  # files are written there, and this drops the ones in backend/ (the base refuses a chosen folder
+  # inside backend/, which this would drop too). The patterns below start with the
   # folder; `d('backend')` is for the OLD copy of a project made before the answer existed.
   - "{% if backend_dir is defined and backend_dir != 'backend' %}/backend{% endif %}"
   # Parts that exist only with an answer (#29). A pattern renders to an empty string when its part
